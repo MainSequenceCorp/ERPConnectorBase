@@ -135,6 +135,28 @@ class Registration(unittest.TestCase):
             allow_redirects=False,
         )
 
+    def test_job_authentication_accepts_only_its_own_active_run(self):
+        run_uid, job_uid, actor_uid = (str(uuid4()) for _ in range(3))
+        context = SimpleNamespace(is_authenticated_runtime=False, code_repository_branch_uid=self.branch.uid,
+                                  organization_environment_uid=self.environment)
+        user = SimpleNamespace(uid=actor_uid, identity_type="workload", is_active=True, job_uid=job_uid)
+        job = SimpleNamespace(uid=job_uid, workload_user_uid=actor_uid)
+        run = SimpleNamespace(uid=run_uid, job_uid=job_uid, status="RUNNING", code_repository_branch_uid=self.branch.uid,
+                              organization_environment_uid=self.environment)
+        with (
+            patch.dict(register_connector.os.environ, {"JOB_RUN_UID": run_uid}, clear=True),
+            patch.object(register_connector, "require_code_repository_branch_context", return_value=context),
+            patch.object(register_connector.User, "get_authenticated_user_details", return_value=user),
+            patch.object(register_connector.Job, "get", return_value=job),
+            patch.object(register_connector.JobRun, "get", return_value=run),
+        ):
+            self.assertEqual(register_connector.require_job_context("Test"), (context, run_uid))
+            for obj, key, value in ((user, "identity_type", "human"), (job, "workload_user_uid", str(uuid4())),
+                                    (run, "job_uid", str(uuid4())), (run, "status", "FAILED"),
+                                    (run, "organization_environment_uid", str(uuid4()))):
+                with self.subTest(key=key), patch.object(obj, key, value), self.assertRaises(RuntimeError):
+                    register_connector.require_job_context("Test")
+
     def test_missing_or_invalid_job_run_uid_stops_before_discovery(self):
         context = SimpleNamespace(
             is_authenticated_runtime=True,

@@ -3,7 +3,7 @@
 import os
 from uuid import UUID
 
-from mainsequence.client import CodeRepositoryBranch, ResourceRelease
+from mainsequence.client import CodeRepositoryBranch, Job, JobRun, ResourceRelease, User
 from mainsequence.code_repository_context import require_code_repository_branch_context
 
 ERP_REPOSITORY = "MainSequenceCRMAPI"
@@ -108,19 +108,33 @@ def register(erp: ResourceRelease, connector_key: str, payload: dict) -> int:
     return version
 
 
-def publish_deployment(connector_key: str, site_name: str) -> None:
-    context = require_code_repository_branch_context("ERP connector registration")
-    if (
-        not context.is_authenticated_runtime
-        or not context.organization_environment_uid
-        or not context.code_repository_branch_uid
-    ):
-        raise RuntimeError("ERP registration requires an authenticated deployment workload")
+def require_job_context(operation: str):
+    """Verify the platform Job run for both runtime and Job-scoped SDK sessions."""
+    context = require_code_repository_branch_context(operation)
     try:
-        job_run_uid = str(UUID(os.environ["JOB_RUN_UID"]))
+        run_uid = str(UUID(os.environ["JOB_RUN_UID"]))
     except (KeyError, ValueError):
-        raise RuntimeError("ERP registration requires the platform's Job run UID") from None
+        raise RuntimeError(f"{operation} requires the platform's Job run UID") from None
+    if not context.code_repository_branch_uid or not context.organization_environment_uid:
+        raise RuntimeError(f"{operation} requires a Production or Development Job workload")
+    if not context.is_authenticated_runtime:
+        user = User.get_authenticated_user_details()
+        if user.identity_type != "workload" or not user.is_active or not user.job_uid:
+            raise RuntimeError(f"{operation} requires an authenticated Job workload")
+        job = Job.get(pk=user.job_uid, timeout=15)
+        run = JobRun.get(pk=run_uid, timeout=15)
+        if (
+            job.workload_user_uid != user.uid or job.uid != user.job_uid
+            or run.uid != run_uid or run.job_uid != job.uid or run.status != "RUNNING"
+            or run.code_repository_branch_uid != context.code_repository_branch_uid
+            or run.organization_environment_uid != context.organization_environment_uid
+        ):
+            raise RuntimeError(f"{operation} requires its own active Job run")
+    return context, run_uid
 
+
+def publish_deployment(connector_key: str, site_name: str) -> None:
+    context, job_run_uid = require_job_context("ERP connector registration")
     site = current_site(context.code_repository_branch_uid, site_name)
     erp = erp_release(context.organization_environment_uid)
     site_payload = {
