@@ -1,0 +1,25 @@
+{
+  "name": "@dev-mainsequence/erp-connector-base",
+  "version": "0.1.0",
+  "type": "module",
+  "exports": {
+    ".": "./embedded.tsx",
+    "./transport": "./transport.ts",
+    "./vite": {
+      "types": "./vite.d.ts",
+      "import": "./vite.js"
+    }
+  },
+  "files": [
+    "embedded.tsx",
+    "transport.ts",
+    "vite.js",
+    "vite.d.ts"
+  ],
+  "peerDependencies": {
+    "@dev-mainsequence/command-center-sdk": "0.5.19",
+    "react": "^19",
+    "react-dom": "^19",
+    "vite": "^8"
+  }
+}

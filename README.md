@@ -1,31 +1,15 @@
-# erpconnectorbase
+# ERPConnectorBase
 
+Shared packages and authoring guidance for independently released ERP provider connectors. GoogleConnector and BankingConnectors consume these packages. ERP retains the catalog and canonical HTTP contract.
 
+- [Build an ERP connector](docs/build-a-connector.md)
+- [Python library](packages/python) for deployment registration, manifests, and migration guards
+- [Browser library](packages/web) for the embedded configuration site, delegated requests and Vite loopback proxy
+- [Workflow example](examples/connector.yaml) and [development skill](.agents/skills/build-erp-connectors/SKILL.md)
+- [Local verification of Base 0.1.0](docs/verification-0.1.0.md)
 
-## Quickstart
+## Build and verify
 
+From the repository root, build the distributable Python wheel with `SOURCE_DATE_EPOCH=315532800 uv build --wheel packages/python --out-dir dist` and the browser tarball with `npm pack ./packages/web --pack-destination dist` after creating `dist/`. For a pip installation from a consumer checkout, supply its wheel directory with `--find-links vendor`. For uv and npm, use the consumer lockfiles.
 
-
-```bash
-# from the repo root
-pip install -e .
-# or, if uv is available:
-uv pip install -e .
-```
-
-The scaffold intentionally does not generate `requirements.txt` or `uv.lock`.
-Dependency policy belongs to the code repository and can be added explicitly when needed.
-
-## FastAPI application
-
-The starter API is [api/app/main.py](api/app/main.py). Its location is part of
-the Main Sequence discovery contract: deployable FastAPI applications use
-`api/<name>/main.py` from the CodeRepository root. Keep the application under `api/` so
-CodeRepository resource discovery can find it and associate it with the pushed Git
-commit used by the CodeRepository image.
-
-Run the starter locally from the CodeRepository root:
-
-```bash
-uvicorn api.app.main:app --host 127.0.0.1 --port 8001
-```
+The repository root includes the Python library as a uv workspace member. Run `uv run --locked python -m unittest discover -s tests -v` for the shared Python suite and `node --test tests/transport.test.mjs` with Node 24 for the browser-package contract tests. Each connector also runs its own integration and browser tests. The example workflow lives outside the platform workflow directory. The concrete connectors publish deployments to ERP.

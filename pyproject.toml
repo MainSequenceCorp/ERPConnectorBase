@@ -9,8 +9,8 @@ readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
   "fastapi>=0.110,<1",
-  "mainsequence==8.1.10",
-  "mainsequence[server]",
+  "erp-connector-base==0.1.0",
+  "mainsequence==9.0.40",
   "uvicorn==0.52.4",
 ]
 
@@ -70,3 +70,9 @@ ignore = ["E203", "E501"]
 known-first-party = ["api", "mainsequence", "src"]
 # (If you use a src/ layout, also set: src-paths = ["src"])
 src-paths = ["src", "api"]
+
+[tool.uv.workspace]
+members = ["packages/python"]
+
+[tool.uv.sources]
+erp-connector-base = { workspace = true }
