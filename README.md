@@ -5,8 +5,18 @@ Shared packages and authoring guidance for independently released ERP provider c
 - [Build an ERP connector](docs/build-a-connector.md)
 - [Python library](packages/python) for deployment registration, manifests, and migration guards
 - [Browser library](packages/web) for the embedded configuration site, delegated requests and Vite loopback proxy
-- [Workflow example](examples/connector.yaml) and [development skill](.agents/skills/build-erp-connectors/SKILL.md)
+- [Workflow example](examples/connector.yaml) and [development skill](.agents/skills/erp_connector_base/build-erp-connectors/SKILL.md)
 - [Local verification of Base 0.1.0](docs/verification-0.1.0.md)
+
+## Install the authoring skill in a connector
+
+From the consuming connector checkout, run the command from its locked Python environment.
+
+```sh
+uv run --locked erp-connector-base copy-skills --path .
+```
+
+The Main Sequence SDK copies the bundled skills into `.agents/skills/erp_connector_base/` and records the installed Python package version in `PINNED_FROM.txt`. Agents can open `build-erp-connectors/SKILL.md` there with its authoring guide and workflow example. Run the command again after upgrading Base. Add `--dry-run --json` to inspect the destination, version and skill names before writing.
 
 ## Build and verify
 

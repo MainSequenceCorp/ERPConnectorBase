@@ -1,9 +1,10 @@
 {
   "name": "@dev-mainsequence/erp-connector-base",
-  "version": "0.1.0",
+  "version": "0.1.2",
   "type": "module",
   "exports": {
     ".": "./embedded.tsx",
+    "./window": "./window.tsx",
     "./transport": "./transport.ts",
     "./vite": {
       "types": "./vite.d.ts",
@@ -12,6 +13,9 @@
   },
   "files": [
     "embedded.tsx",
+    "window.tsx",
+    "window.css",
+    "content.css",
     "transport.ts",
     "vite.js",
     "vite.d.ts"
