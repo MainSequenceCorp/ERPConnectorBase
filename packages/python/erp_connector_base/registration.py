@@ -108,6 +108,17 @@ def register(erp: ResourceRelease, connector_key: str, payload: dict) -> int:
     return version
 
 
+def authenticated_workload_user(operation: str):
+    """Read the workload directory entry for the UID authenticated by the SDK."""
+    profile = User.get_authenticated_user_details()
+    if not profile.uid:
+        raise RuntimeError(f"{operation} requires an authenticated workload")
+    user = User.get_by_uid(profile.uid, timeout=15)
+    if user.uid != profile.uid or user.identity_type != "workload" or not user.is_active:
+        raise RuntimeError(f"{operation} requires an authenticated workload")
+    return user
+
+
 def require_job_context(operation: str):
     """Verify the platform Job run for both runtime and Job-scoped SDK sessions."""
     context = require_code_repository_branch_context(operation)
@@ -118,8 +129,8 @@ def require_job_context(operation: str):
     if not context.code_repository_branch_uid or not context.organization_environment_uid:
         raise RuntimeError(f"{operation} requires a Production or Development Job workload")
     if not context.is_authenticated_runtime:
-        user = User.get_authenticated_user_details()
-        if user.identity_type != "workload" or not user.is_active or not user.job_uid:
+        user = authenticated_workload_user(operation)
+        if not user.job_uid:
             raise RuntimeError(f"{operation} requires an authenticated Job workload")
         job = Job.get(pk=user.job_uid, timeout=15)
         run = JobRun.get(pk=run_uid, timeout=15)

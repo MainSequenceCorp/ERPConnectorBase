@@ -146,7 +146,8 @@ class Registration(unittest.TestCase):
         with (
             patch.dict(register_connector.os.environ, {"JOB_RUN_UID": run_uid}, clear=True),
             patch.object(register_connector, "require_code_repository_branch_context", return_value=context),
-            patch.object(register_connector.User, "get_authenticated_user_details", return_value=user),
+            patch.object(register_connector.User, "get_authenticated_user_details", return_value=SimpleNamespace(uid=actor_uid)),
+            patch.object(register_connector.User, "get_by_uid", return_value=user),
             patch.object(register_connector.Job, "get", return_value=job),
             patch.object(register_connector.JobRun, "get", return_value=run),
         ):
