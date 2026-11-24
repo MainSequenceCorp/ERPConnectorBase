@@ -9,13 +9,14 @@ import "./content.css";
 interface ConnectorSiteProps {
   Configuration: ComponentType<{ client: StaticSiteIframeClient }>;
   label: string;
+  /** @deprecated The connector window displays the ERP catalog name. */
   pageTitle?: string;
   development: boolean;
   localHostOrigin?: string;
   commandCenterOrigin?: string;
 }
 
-function EmbeddedSite({ Configuration, label, pageTitle = label, development, localHostOrigin, commandCenterOrigin }: ConnectorSiteProps) {
+function EmbeddedSite({ Configuration, label, development, localHostOrigin, commandCenterOrigin }: ConnectorSiteProps) {
   const [session, setSession] = useState<{ client: StaticSiteIframeClient; context: StaticSiteIframeContext } | null>(null);
   useEffect(() => {
     const top = window.top;
@@ -43,9 +44,9 @@ function EmbeddedSite({ Configuration, label, pageTitle = label, development, lo
     return () => { window.removeEventListener("message", receive); client.dispose(); };
   }, [development, localHostOrigin, commandCenterOrigin]);
   return <ApplicationPage as="main" maxWidth="wide">
-    <ApplicationCard className="erp-connector-content" header={<ApplicationPageHeader title={pageTitle} />}>
+    <ApplicationCard className="erp-connector-content" header={window.parent === window ? <ApplicationPageHeader title={label} /> : undefined}>
       {session ? <Configuration key={session.context.userUid} client={session.client} />
-        : <p role="status">Open {label} configuration inside ERP Settings.</p>}
+        : <p role="status">Open this connector from the Connectors page inside ERP.</p>}
     </ApplicationCard>
   </ApplicationPage>;
 }
