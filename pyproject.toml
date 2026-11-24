@@ -9,8 +9,8 @@ readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
   "fastapi>=0.110,<1",
-  "erp-connector-base==0.1.5",
-  "mainsequence==9.0.40",
+  "erp-connector-base==0.1.6",
+  "mainsequence==9.0.41",
   "uvicorn==0.52.4",
 ]
 

@@ -4,10 +4,10 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "erp-connector-base"
-version = "0.1.5"
+version = "0.1.6"
 description = "Shared ERP connector manifest, publication and migration helpers"
 requires-python = ">=3.13"
-dependencies = ["mainsequence==9.0.40", "mainsequence-metatable==0.1.72"]
+dependencies = ["mainsequence==9.0.41", "mainsequence-metatable==0.1.83"]
 
 [project.scripts]
 erp-connector-base = "erp_connector_base.skills:main"

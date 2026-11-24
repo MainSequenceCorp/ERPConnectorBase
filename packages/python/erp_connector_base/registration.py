@@ -1,16 +1,23 @@
 """Publish the connector's current Static Site to the ERP catalog."""
 
 import os
+from typing import ClassVar
 from uuid import UUID
 
 from mainsequence.client import CodeRepositoryBranch, Job, JobRun, ResourceRelease, User
+from mainsequence.client.utils import make_request
 from mainsequence.code_repository_context import require_code_repository_branch_context
 
 ERP_REPOSITORY = "MainSequenceCRMAPI"
 ERP_RELEASE_NAME = "crm"
 
 
-def current_site(branch_uid: str, site_name: str) -> ResourceRelease:
+class ConfigurationSite(ResourceRelease):
+    CLASS_NAME: ClassVar[str] = "ResourceRelease"
+    public_url: str
+
+
+def current_site(branch_uid: str, site_name: str) -> ConfigurationSite:
     releases = ResourceRelease.filter(name=site_name, release_kind="static_site", timeout=10)
     candidates = [
         release
@@ -22,7 +29,7 @@ def current_site(branch_uid: str, site_name: str) -> ResourceRelease:
     if len(candidates) != 1 or not candidates[0].uid:
         raise RuntimeError("The connector branch must declare exactly one registration site")
 
-    site = ResourceRelease.get(pk=candidates[0].uid, timeout=10)
+    site = ConfigurationSite.get(pk=candidates[0].uid, timeout=10)
     if (
         site.uid != candidates[0].uid
         or site.code_repository_branch_uid != branch_uid
@@ -108,7 +115,56 @@ def register(erp: ResourceRelease, connector_key: str, payload: dict) -> int:
     return version
 
 
-def require_job_context(operation: str):
+def worker_run_receipt(job, run_uid):
+    """Called by the connector API after its signed worker admission check."""
+    from fastapi import HTTPException
+
+    actor = User.get_logged_user()
+    if User.get_requester() is not None or not actor.uid or str(job.workload_user_uid) != str(actor.uid):
+        raise HTTPException(403, "The Job workload is required")
+    run = JobRun.get(pk=str(run_uid), timeout=15)
+    if (
+        str(run.uid) != str(run_uid) or str(run.job_uid) != str(job.uid)
+        or run.status != "RUNNING" or run.code_repository_branch_uid != job.code_repository_branch_uid
+        or run.organization_environment_uid != job.organization_environment_uid
+    ):
+        raise HTTPException(403, "The Job workload must own the active run")
+    return {"ready": True, "job_run_uid": str(run.uid), "workload_uid": str(actor.uid)}
+
+
+def _verify_connector_job(context, run_uid, readiness_path):
+    user = User.get_authenticated_user_details()
+    if not user.uid or user.is_active is not True:
+        raise RuntimeError("Worker readiness requires an active workload")
+    response = make_request(
+        s=JobRun.build_session(), loaders=JobRun.LOADERS, r_type="GET", time_out=15,
+        url=f"{JobRun.get_object_url()}/{run_uid}/startup-state/",
+    )
+    response.raise_for_status()
+    state = response.json()
+    branch = state["runtime_code_repository_context"]
+    if (
+        state["job_run_uid"] != run_uid or state.get("already_succeeded") or state.get("already_failed")
+        or branch["code_repository_branch_uid"] != context.code_repository_branch_uid
+        or branch["organization_environment_uid"] != context.organization_environment_uid
+    ):
+        raise RuntimeError("The worker requires an active run on its branch and Environment")
+    releases = [
+        release for release in ResourceRelease.filter(release_kind="fastapi", timeout=12)
+        if release.release_kind == "fastapi" and release.code_repository_branch_uid == context.code_repository_branch_uid
+    ]
+    if len(releases) != 1:
+        raise RuntimeError("Expected one connector API on the worker's branch")
+    receipt = releases[0].request(
+        "GET", readiness_path, params={"job_run_uid": run_uid}, timeout=30,
+        ready_timeout=60, idempotent=True, allow_redirects=False,
+    )
+    receipt.raise_for_status()
+    if receipt.json() != {"ready": True, "job_run_uid": run_uid, "workload_uid": str(user.uid)}:
+        raise RuntimeError("The connector API could not verify the workload and its run")
+
+
+def require_job_context(operation: str, *, readiness_path: str | None = None):
     """Verify the platform Job run for both runtime and Job-scoped SDK sessions."""
     context = require_code_repository_branch_context(operation)
     try:
@@ -117,7 +173,9 @@ def require_job_context(operation: str):
         raise RuntimeError(f"{operation} requires the platform's Job run UID") from None
     if not context.code_repository_branch_uid or not context.organization_environment_uid:
         raise RuntimeError(f"{operation} requires a Production or Development Job workload")
-    if not context.is_authenticated_runtime:
+    if not context.is_authenticated_runtime and readiness_path:
+        _verify_connector_job(context, run_uid, readiness_path)
+    elif not context.is_authenticated_runtime:
         user = User.get_authenticated_user_details()
         run = JobRun.get(pk=run_uid, timeout=15)
         job = Job.get(pk=run.job_uid, timeout=15)
@@ -132,11 +190,11 @@ def require_job_context(operation: str):
 
 
 def publish_deployment(connector_key: str, site_name: str) -> None:
-    context, job_run_uid = require_job_context("ERP connector registration")
+    context = require_code_repository_branch_context("ERP connector registration")
     site = current_site(context.code_repository_branch_uid, site_name)
     erp = erp_release(context.organization_environment_uid)
     site_payload = {
-        "job_run_uid": job_run_uid,
+        "site_origin": site.public_url,
         "site_release_uid": str(UUID(site.uid)),
         "site_revision_uid": str(UUID(site.active_revision)),
     }
