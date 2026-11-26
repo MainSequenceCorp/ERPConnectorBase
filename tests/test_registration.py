@@ -118,7 +118,7 @@ class Registration(unittest.TestCase):
             patch.object(register_connector, "erp_release", return_value=self.release) as erp_release,
             patch("builtins.print"),
         ):
-            register_connector.publish_deployment("sample", "Fixture configuration")
+            register_connector.publish_deployment("sample", "Fixture configuration", required_module_keys=["finance"])
         current_site.assert_called_once_with(self.branch.uid, "Fixture configuration")
         erp_release.assert_called_once_with(self.environment)
         self.release.request.assert_called_once_with(
@@ -128,6 +128,7 @@ class Registration(unittest.TestCase):
                 "site_origin": site.public_url,
                 "site_release_uid": site.uid,
                 "site_revision_uid": site.active_revision,
+                "required_module_keys": ["finance"],
             },
             timeout=45,
             ready_timeout=60,

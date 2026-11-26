@@ -24,7 +24,9 @@ The ERP host launches and attaches the configuration frame. The child verifies t
 
 Start from the [workflow example](../examples/connector.yaml). Choose concrete resource keys and names in the connector repository. Its workflow builds an image, applies any private migrations, deploys the API and site, and runs a final registration job after the required releases succeed. Include a deployed Agent in those dependencies if the connector declares one. Keep the workflow and its release identities with that connector.
 
-The job entrypoint calls `publish_deployment(connector_key, site_name)` from `erp_connector_base.registration`. The client uses its branch context to find its configuration site, resolves the ERP API in the same Environment, and writes the site's origin, release UID and active revision to the ERP catalog. It publishes a valid site before optional references. For `ERP_CONNECTOR_MCP_RESOURCE_RELEASE_UID` and `ERP_CONNECTOR_AGENT_UID`, an unset value preserves the current reference and `withdraw` explicitly clears it. A failed optional update leaves the registered site available. Re-run against current deployment metadata after resolving a conflict. ERP checks the publisher and controls the installation switch.
+The job entrypoint calls `publish_deployment(connector_key, site_name, required_module_keys=...)` from `erp_connector_base.registration`. Declare every ERP module the installation needs to operate, or pass an empty list when it has no module requirements. Declare modules used only by optional workflows through those workflows' existing admission rules. ERP validates the module keys and checks that the required modules and their prerequisites are active before it enables the installation.
+
+The client uses its branch context to find its configuration site, resolves the ERP API in the same Environment, and publishes the site's origin, release UID, active revision and required modules. It publishes a valid site before optional references. For `ERP_CONNECTOR_MCP_RESOURCE_RELEASE_UID` and `ERP_CONNECTOR_AGENT_UID`, an unset value preserves the current reference and `withdraw` explicitly clears it. A failed optional update leaves the registered site available. Re-run against current deployment metadata after resolving a conflict. ERP checks the publisher and controls the installation switch.
 
 ## Install and verify a release
 
@@ -36,7 +38,7 @@ This registration job supplies the connector key and the deployed site's name.
 from erp_connector_base.registration import publish_deployment
 
 if __name__ == "__main__":
-    publish_deployment("example", "Example configuration")
+    publish_deployment("example", "Example configuration", required_module_keys=[])
 ```
 
 Each connector pins the Python wheel and npm tarball from the same Base release in its dependency manifests and locks. Google and Banking carry these small artifacts in `vendor/` so a clean connector checkout can build independently. Build and update both artifacts together when changing Base. Give changed artifacts a new version.

@@ -189,7 +189,7 @@ def require_job_context(operation: str, *, readiness_path: str | None = None):
     return context, run_uid
 
 
-def publish_deployment(connector_key: str, site_name: str) -> None:
+def publish_deployment(connector_key: str, site_name: str, *, required_module_keys: list[str]) -> None:
     context = require_code_repository_branch_context("ERP connector registration")
     site = current_site(context.code_repository_branch_uid, site_name)
     erp = erp_release(context.organization_environment_uid)
@@ -197,6 +197,7 @@ def publish_deployment(connector_key: str, site_name: str) -> None:
         "site_origin": site.public_url,
         "site_release_uid": str(UUID(site.uid)),
         "site_revision_uid": str(UUID(site.active_revision)),
+        "required_module_keys": required_module_keys,
     }
     version = register(erp, connector_key, site_payload)
     print(f"ERP connector site registration version {version} is ready.")
