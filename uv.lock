@@ -371,7 +371,7 @@ wheels = [
 
 [[package]]
 name = "erp-connector-base"
-version = "0.1.7"
+version = "0.1.9"
 source = { editable = "packages/python" }
 dependencies = [
     { name = "mainsequence" },
@@ -380,7 +380,7 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
-    { name = "mainsequence", specifier = "==9.0.41" },
+    { name = "mainsequence", specifier = "==9.0.44" },
     { name = "mainsequence-metatable", specifier = "==0.1.83" },
 ]
 
@@ -399,7 +399,7 @@ dependencies = [
 requires-dist = [
     { name = "erp-connector-base", editable = "packages/python" },
     { name = "fastapi", specifier = ">=0.110,<1" },
-    { name = "mainsequence", specifier = "==9.0.41" },
+    { name = "mainsequence", specifier = "==9.0.44" },
     { name = "uvicorn", specifier = "==0.52.4" },
 ]
 
@@ -750,7 +750,7 @@ wheels = [
 
 [[package]]
 name = "mainsequence"
-version = "9.0.41"
+version = "9.0.44"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "cachetools" },
@@ -773,9 +773,9 @@ dependencies = [
     { name = "typer" },
     { name = "urllib3" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/82/3c/b5156f632f11fefe5e09ede05d9d2be6dd934ced72435e4438699ae6af60/mainsequence-9.0.41.tar.gz", hash = "sha256:870bbb7c24eac0e5583aae9b8b3f86ac9208ddb0cff79c437dee9ce4d6887a07", size = 433714, upload-time = "2026-11-24T13:25:39.712Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/0d/0e/605ba2fb8cf37e04f73856ce32b5fee5aa367a9c74b709b7ad7f9009f6b6/mainsequence-9.0.44.tar.gz", hash = "sha256:6d550514073d7b0695c1d0d24eb6cadde124c38d4ad449b008cc75289760e798", size = 446317, upload-time = "2026-11-27T12:34:25.617Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/7a/ed/b04818b424e273485d14a99caae3134911b30118b94df056d7172dc1c9c5/mainsequence-9.0.41-py3-none-any.whl", hash = "sha256:eb089a633e13ba2056f96433b9d4dce3915f2cba14537db1ad2e3ddb15972f7c", size = 341228, upload-time = "2026-11-24T13:25:38.27Z" },
+    { url = "https://files.pythonhosted.org/packages/70/80/5db6a01f1fab98ee4ee98588ff840644f1958c53753738ba7efdf8ab7f65/mainsequence-9.0.44-py3-none-any.whl", hash = "sha256:c329487d76f473a8e09626d38269bbb2c26dbd6e6b76bda9c1f359ce4d142c3a", size = 347012, upload-time = "2026-11-27T12:34:24.111Z" },
 ]
 
 [package.optional-dependencies]

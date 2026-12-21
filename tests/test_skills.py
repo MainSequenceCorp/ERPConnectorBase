@@ -20,7 +20,7 @@ class ConnectorSkillsTest(unittest.TestCase):
             with redirect_stdout(stdout):
                 self.assertEqual(main(["copy-skills", "--path", directory, "--dry-run", "--json"]), 0)
             plan = json.loads(stdout.getvalue())
-            self.assertEqual(plan["skills"], ["build-erp-connectors"])
+            self.assertEqual(plan["skills"], ["build-connector-ui", "build-erp-connectors"])
             self.assertFalse(skills.exists())
 
             other = skills / "provider/SKILL.md"
@@ -33,6 +33,12 @@ class ConnectorSkillsTest(unittest.TestCase):
             skill = installed.destination_root / "build-erp-connectors"
             self.assertIn("name: build-erp-connectors", (skill / "SKILL.md").read_text())
             repo = Path(__file__).resolve().parents[1]
+            ui = installed.destination_root / "build-connector-ui"
+            self.assertIn("name: build-connector-ui", (ui / "SKILL.md").read_text())
+            self.assertEqual(
+                (ui / "examples/configuration.tsx").read_bytes(),
+                (repo / "examples/configuration.tsx").read_bytes(),
+            )
             for local, original in [
                 ("references/build-a-connector.md", "docs/build-a-connector.md"),
                 ("references/proposed-connection-lifecycle.md", "docs/proposed-connection-lifecycle.md"),

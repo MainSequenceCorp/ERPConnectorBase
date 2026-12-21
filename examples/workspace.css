@@ -1,0 +1,11 @@
+/* A plain SDK tab panel leaves spacing to the application. Scope the inset to this task. */
+.import-workspace form {
+  box-sizing: border-box;
+  display: grid;
+  gap: var(--application-card-grid-gap);
+  max-inline-size: 40rem;
+  padding: var(--application-card-padding-block) var(--application-card-padding-inline);
+}
+.import-workspace form > button[type="submit"] {
+  justify-self: start;
+}

@@ -1,12 +1,13 @@
-/* The configuration site owns the iframe document and inherits its host's SDK theme. */
+/* Each connector owns its whole iframe document, including picker portals. */
 body {
   margin: 0;
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
+  --input: color-mix(in srgb, var(--foreground) 56%, var(--card));
 }
-.erp-connector-content {
-  min-width: 0;
+.erp-connector-content { min-inline-size: 0; }
+.erp-connector-content--card {
   border: 1px solid color-mix(in srgb, var(--border) 74%, var(--foreground));
   border-radius: var(--radius);
   background: var(--card);

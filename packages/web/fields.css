@@ -1,0 +1,95 @@
+/* A picker rendered in a portal inherits the connector document's input edge. */
+.erp-control-surface,
+.erp-form-control {
+  --input: color-mix(in srgb, var(--foreground) 56%, var(--card));
+  --font-size-body: var(--font-size-body-lg);
+  font-size: var(--font-size-body);
+  min-inline-size: 0;
+  font-weight: var(--font-weight-regular);
+}
+.erp-control-surface {
+  --secondary: color-mix(in srgb, var(--foreground) 68%, var(--primary));
+  --secondary-foreground: var(--card);
+}
+.erp-control-surface a {
+  color: color-mix(in srgb, var(--primary) 70%, var(--foreground));
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+.erp-form-control > [data-cc-label],
+.erp-form-control[data-disabled] > [data-cc-label],
+.erp-control-surface [data-cc-field] > [data-cc-label] {
+  font-weight: var(--font-weight-bold);
+  color: var(--foreground);
+  opacity: 1;
+  overflow-wrap: anywhere;
+}
+
+.erp-form-field {
+  container-type: inline-size;
+  min-inline-size: 0;
+  display: grid;
+  grid-template-columns: fit-content(calc(100% - var(--application-control-min-size))) var(--application-control-min-size) minmax(0, 1fr);
+  grid-template-rows: repeat(5, auto);
+}
+.erp-form-field > .erp-form-control {
+  display: grid;
+  grid-area: 1 / 1 / -1 / -1;
+  grid-template: subgrid / subgrid;
+  gap: 0;
+}
+.erp-form-field > .erp-form-control > * {
+  grid-column: 1 / -1;
+  min-inline-size: 0;
+}
+.erp-form-field > .erp-form-control > [data-cc-label] {
+  grid-area: 1 / 1;
+  min-block-size: var(--application-control-min-size);
+  align-items: center;
+}
+.erp-form-field > .erp-form-control > [data-cc-label] + * {
+  grid-row: 3;
+}
+.erp-form-field__help-button {
+  grid-area: 1 / 2;
+  align-self: start;
+  justify-self: start;
+}
+.erp-form-field__help {
+  grid-area: 2 / 1 / 3 / -1;
+  align-self: center;
+  justify-self: start;
+  margin-block-end: .375rem;
+  padding: .375rem .625rem;
+  background: var(--popover);
+  color: var(--popover-foreground);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow-wrap: anywhere;
+  line-height: var(--line-height-copy);
+  max-inline-size: min(100%, 32rem);
+  box-sizing: border-box;
+}
+.erp-readonly-value {
+  display: block;
+  padding: .5rem .75rem;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--foreground) 7%, var(--card));
+  color: var(--foreground);
+  font-weight: var(--font-weight-regular);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  user-select: text;
+}
+@media (max-width: 767px) {
+  .erp-form-control { --font-size-body: var(--font-size-page-title); }
+}
+.erp-form-field > .erp-form-control > :nth-child(3) {
+  grid-row: 4;
+  margin-block-start: .375rem;
+}
+.erp-form-field > .erp-form-control > :nth-child(4) {
+  grid-row: 5;
+  margin-block-start: .375rem;
+}
