@@ -27,3 +27,20 @@ Working tree based on `155f665`. Browser 0.1.4 uses SDK 0.5.19 and exports the p
 - [Browser fixture](../../tests/presentation.browser.mjs) exercised the packed library in Chrome with simulated host and child origins. The SDK verifier reported no errors or warnings on settings and history at 320, 375, 768, 812, 1024 and 1280 px in Quartz Light and Main Sequence Space. At a 320 px child viewport the example retained 262 px for the input and 290 px for the table. These dimensions exclude ERP window chrome.
 - Verified keyboard, touch and hover help, Escape and outside dismissal, picker closure, preserved draft on theme and locale updates, signed-out feedback, invalid host configuration and inert direct access. Checked text and editable boundaries, saved value weight, disabled and invalid states, pending actions and the older card mount. The nesting check rejected the intentionally stacked legacy card and tab frame. Additional narrow and wide examples exercised a managed list, cursor retry and review focus return.
 - The one-frame assertion measures computed styles on visible ancestors. Inspect visual grouping and spacing too. A second borderless grouping with a square fill can evade that heuristic. No cross-frame Escape forwarding was added. The host retains its Close control. Release, actual provider workflows and hosted browser verification remain separate.
+
+## 26 December 2026 · Result list verification
+
+Implemented locally against d869903. Extend the testing export with an opt-in result check
+on a Command Center table within its named region. Check presentation,
+row count, visible essential columns, usable width and overflow. Reject a
+row made of form fields or a disclosure. Permit selection and actions.
+The check applies to results, not account navigation, editor controls or
+secondary evidence on a single record. Test both a bounded DataTable and
+a managed ResourceListPage plus a negative fixture. No runtime, provider,
+persistence or access changes. Existing layout checks stay compatible.
+
+`packages/web/testing.js` and its type declarations expose
+`assertConnectorResults`. The presentation fixture passed in Chromium at
+320, 375, 768, 812, 1024 and 1280 pixels in light and dark themes. Managed
+list checks cover 320 and 1280 pixels, including rejection of a missing
+column and a disclosure with form fields. No package was published.

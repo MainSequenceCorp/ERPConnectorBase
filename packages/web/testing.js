@@ -23,3 +23,43 @@ export async function assertConnectorLayout(locator, { minimumWidth = 0 } = {}) 
   if (result.overflow) throw new Error("Connector document overflows horizontally");
   return result;
 }
+
+/** Check a populated SDK list at the current width. Pass its data-cc-data-table locator. */
+export async function assertConnectorResults(locator, { rows, columns, presentation, minimumWidth = 0 }) {
+  const layout = await assertConnectorLayout(locator, { minimumWidth });
+  const problem = await locator.evaluate((table, expected) => {
+    if (!table.matches("[data-cc-data-table]") || table.dataset.ccPresentation !== expected.presentation)
+      return "Expected an SDK result list in " + expected.presentation + " presentation";
+    const items = Array.from(table.querySelectorAll("[data-cc-data-table-row]"));
+    if (!items.length || items.length !== expected.rows) return "Unexpected result row count";
+    const visible = node => {
+      if (!node?.checkVisibility({ visibilityProperty: true, opacityProperty: true })) return false;
+      const rect = node.getBoundingClientRect();
+      const bounds = table.getBoundingClientRect();
+      return rect.width > 0 && rect.height > 0 && rect.left >= bounds.left - 1 && rect.right <= bounds.right + 1;
+    };
+    const headers = Array.from(table.querySelectorAll("thead th"));
+    for (const row of items) {
+      if (row.querySelector("details, summary, fieldset, textarea, select, input:not([type=checkbox],[type=radio],[type=hidden])"))
+        return "Result row contains a disclosure or editor";
+      if (!row.checkVisibility()) return "Hidden result row";
+      for (const label of expected.columns) {
+        if (expected.presentation === "stacked") {
+          const field = Array.from(row.querySelectorAll("dt")).find(node => node.textContent.trim() === label);
+          if (!visible(field) || !visible(field.nextElementSibling)) return "Missing or clipped stacked field " + label;
+        } else {
+          const index = headers.findIndex(node => node.textContent.trim() === label);
+          const cell = row.cells?.[index];
+          if (!visible(headers[index]) || !visible(cell)) return "Missing or clipped column " + label;
+          const header = headers[index].getBoundingClientRect();
+          const value = cell.getBoundingClientRect();
+          if (Math.abs(header.left - value.left) > 1 || Math.abs(header.right - value.right) > 1)
+            return "Misaligned column " + label;
+        }
+      }
+    }
+    return null;
+  }, { rows, columns, presentation });
+  if (problem) throw new Error(problem);
+  return layout;
+}

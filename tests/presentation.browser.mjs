@@ -4,7 +4,7 @@ import { writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { chromium } from "playwright-core";
 import { build } from "vite";
-import { assertConnectorLayout } from "@dev-mainsequence/erp-connector-base/testing";
+import { assertConnectorLayout, assertConnectorResults } from "@dev-mainsequence/erp-connector-base/testing";
 import { buildStaticSiteIframeInitializeMessage } from "@dev-mainsequence/command-center-sdk/embed";
 import { COMMAND_CENTER_LAYOUT_VIEWPORTS, verifyCommandCenterPageLayout } from "@dev-mainsequence/command-center-sdk/layout/testing";
 
@@ -195,7 +195,8 @@ async function exercise(browser, viewport) {
     await frame.getByRole("tab", { name: "History" }).click();
     const table = frame.locator("[data-cc-data-table]");
     await table.waitFor();
-    const geometry = await assertConnectorLayout(table, { minimumWidth: 250 });
+    const geometry = await assertConnectorResults(table, { minimumWidth: 250, rows: 1,
+      presentation: width < 640 ? "stacked" : "table", columns: width < 640 ? ["Result"] : ["Import", "Result"] });
     await verifyLayout(page, frame, viewport);
     assert.equal(await table.getAttribute("data-cc-presentation"), width < 640 ? "stacked" : "table");
     console.log(width, dark ? "dark" : "light", geometry.width, "px table");
@@ -214,7 +215,14 @@ try {
     const sample = await browser.newPage({ viewport: { width, height: 800 } });
     const list = await open(sample, "?list");
     await list.getByText("January", { exact: true }).waitFor();
-    await assertConnectorLayout(list.locator("[data-cc-data-table]"), { minimumWidth: 250 });
+    const managed = list.locator("[data-cc-data-table]");
+    const expected = { rows: 1, minimumWidth: 250, presentation: width < 640 ? "stacked" : "table", columns: width < 640 ? [] : ["Import"] };
+    await assertConnectorResults(managed, expected);
+    await assert.rejects(assertConnectorResults(managed, { ...expected, columns: ["Missing"] }), /Missing or clipped/);
+    await managed.locator("[data-cc-data-table-row]").first().evaluate(row => {
+      (row.querySelector("td") || row).insertAdjacentHTML("beforeend", "<details><summary>Edit</summary><fieldset></fieldset></details>");
+    });
+    await assert.rejects(assertConnectorResults(managed, expected), /disclosure or editor/);
     const cursor = await open(sample, "?cursor");
     await cursor.getByRole("button", { name: "Retry" }).click();
     await cursor.getByText("1 loaded. End of history.").waitFor();

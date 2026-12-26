@@ -30,6 +30,37 @@ Use the installed `erp_connector_base/build-connector-ui` skill and its `example
 2. Use Command Center SDK 0.5.19 controls and semantic tokens. Import `FormField`, `ReadOnlyField` and `FieldPicker` from `@dev-mainsequence/erp-connector-base/fields`. Use the SDK locale and optional `translate` callback for SDK messages. Supply localized provider copy and `helpLabel` for context-specific help.
 3. Exercise active fields and table containers with `assertConnectorLayout` from `@dev-mainsequence/erp-connector-base/testing` and the SDK page verifier. Include narrow phone, touch and desktop layouts in both themes. Preserve permissions, navigation, drafts and retry behavior.
 
+### Show comparable results
+
+Use Command Center `ResourceListPage` with `tablePresentation="auto"` for
+a managed collection. For a bounded preview, use `DataTable` with
+`presentation="auto"` and page the loaded rows with `ResourcePagination`.
+For a cursor feed, append by stable source ID, keep the same token on a
+failed read and show how many rows have loaded. Never treat a loaded count
+as the total. Keep repeated amounts with different source IDs distinct.
+
+Give one column primary importance. Mark status, amount with currency and
+essential actions secondary so they remain visible on phones. Open one
+record on row activation and restore focus to the same page and row on
+return. Keep the editor and full evidence outside the result rows.
+Avoid per-row forms, disclosure arrows and grids of wrapping fields.
+
+The local testing export includes `assertConnectorResults` for populated
+lists. Use the version that supplies the helper before importing it in a
+consumer. For example, check the History fixture at both widths.
+
+```js
+await assertConnectorResults(frame.locator("[data-cc-data-table]"), {
+  minimumWidth: 250,
+  rows: 1,
+  presentation: phone ? "stacked" : "table",
+  columns: phone ? ["Result"] : ["Import", "Result"],
+});
+```
+
+Check the primary label separately on stacked rows. Verify row activation,
+return focus, long references and retry with synthetic data in the child.
+
 ## Register a deployment
 
 Start from the [workflow example](../examples/connector.yaml). Choose concrete resource keys and names in the connector repository. Its workflow builds an image, applies any private migrations, deploys the API and site, and runs a final registration job after the required releases succeed. Include a deployed Agent in those dependencies if the connector declares one. Keep the workflow and its release identities with that connector.
